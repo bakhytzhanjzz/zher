@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: zher-gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: query-observations-route
+          uri: http://${QUERY_SERVICE_HOST:localhost}:8083
+          predicates:
+            - Path=/api/v1/observations/**
+        - id: query-stats-route
+          uri: http://${QUERY_SERVICE_HOST:localhost}:8083
+          predicates:
+            - Path=/api/v1/stats/**
+        - id: alert-route
+          uri: http://${ALERT_SERVICE_HOST:localhost}:8084
+          predicates:
+            - Path=/api/v1/alerts/**
+        - id: notifier-websocket-route
+          uri: ws://${NOTIFIER_SERVICE_HOST:localhost}:8085
+          predicates:
+            - Path=/ws/alerts/**
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+logging:
+  level:
+    kz.zher: DEBUG
+    org.springframework.cloud.gateway: INFO
